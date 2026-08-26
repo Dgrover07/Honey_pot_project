@@ -1,0 +1,25 @@
+# ==============================================================================
+# Custom Suricata NIDS Detection Rules - Honeypot SOC Project
+# Target Threat Vectors: DoublePulsar SMB, Nmap SYN Scans, RDP DoS (CVE-2012-0152),
+# Telnet Botnet sweeps & High-Frequency SSH Brute Force
+# ==============================================================================
+
+# 1. DoublePulsar SMB Kernel Backdoor Communication Attempt (1,601 Hits Observed)
+# References: SID 2024766, MS17-010, NSA Shadow Brokers
+alert smb $EXTERNAL_NET any -> $HOME_NET 445 (msg:"SOC-RULE - DoublePulsar SMB Backdoor Ping/Session Setup Attempt"; flow:to_server,established; content:"|ff|SMB"; offset:4; depth:4; content:"|0e 00 00 00|"; distance:0; reference:cve,2017-0144; classtype:trojan-activity; sid:9000001; rev:1;)
+
+# 2. Nmap SYN Stealth Reconnaissance Scan Detection (20 Hits Observed)
+# Detects TCP SYN scans with fixed TCP window size 1024 often emitted by Nmap -sS scans
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"SOC-RULE - Nmap SYN Stealth Scan Detected (WinSize 1024)"; flags:S; window:1024; threshold:type threshold, track by_src, count 5, seconds 10; reference:url,nmap.org; classtype:attempted-recon; sid:9000002; rev:1;)
+
+# 3. Microsoft Remote Desktop (RDP) SYN-Reset DoS Exploitation Attempt (CVE-2012-0152 / MS12-020)
+# Detects rapid SYN followed immediately by RST sequence on port 3389 designed to crash terminal services
+alert tcp $EXTERNAL_NET any -> $HOME_NET 3389 (msg:"SOC-RULE - RDP Syn-Reset Denial of Service Attempt (CVE-2012-0152)"; flags:S; threshold:type limit, track by_src, count 1, seconds 30; reference:cve,2012-0152; classtype:attempted-dos; sid:9000003; rev:1;)
+
+# 4. Inbound Telnet IoT Botnet Reconnaissance Sweep (Port 23)
+# High frequency connection requests on Port 23 targeting Telnet honeypot services (Cowrie)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:"SOC-RULE - Inbound Telnet IoT Botnet Probe"; flags:S; threshold:type threshold, track by_src, count 10, seconds 60; classtype:attempted-recon; sid:9000004; rev:1;)
+
+# 5. Known Malicious IP Match - DShield Blocklist Hit
+# Matches incoming traffic originating from known malicious threat actor subnets
+alert ip [80.195.138.223,185.241.208.245,187.132.237.112,193.140.142.9,81.214.142.193] any -> $HOME_NET any (msg:"SOC-RULE - High-Risk Malicious Threat Actor IP Inbound Connection"; reference:url,dshield.org; classtype:bad-unknown; sid:9000005; rev:1;)

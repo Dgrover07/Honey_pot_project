@@ -1,0 +1,221 @@
+﻿{
+    "attacker_ips":  [
+                         {
+                             "count":  18,
+                             "ip":  "80.195.138.223"
+                         },
+                         {
+                             "count":  8,
+                             "ip":  "185.241.208.245"
+                         },
+                         {
+                             "count":  8,
+                             "ip":  "187.132.237.112"
+                         },
+                         {
+                             "count":  6,
+                             "ip":  "193.140.142.9"
+                         },
+                         {
+                             "count":  6,
+                             "ip":  "81.214.142.193"
+                         },
+                         {
+                             "count":  5,
+                             "ip":  "138.97.188.93"
+                         },
+                         {
+                             "count":  4,
+                             "ip":  "179.56.250.185"
+                         },
+                         {
+                             "count":  4,
+                             "ip":  "197.90.236.10"
+                         },
+                         {
+                             "count":  4,
+                             "ip":  "20.65.194.180"
+                         },
+                         {
+                             "count":  4,
+                             "ip":  "201.234.66.139"
+                         }
+                     ],
+    "honeypot_distribution":  [
+                                  {
+                                      "attacks":  97,
+                                      "honeypot":  "Cowrie",
+                                      "type":  "Cowrie"
+                                  },
+                                  {
+                                      "attacks":  14,
+                                      "honeypot":  "H0neytr4p",
+                                      "type":  "H0neytr4p"
+                                  },
+                                  {
+                                      "attacks":  13,
+                                      "honeypot":  "Dionaea",
+                                      "type":  "Dionaea"
+                                  },
+                                  {
+                                      "attacks":  6,
+                                      "honeypot":  "RDPHoneypot",
+                                      "type":  "RDPHoneypot"
+                                  },
+                                  {
+                                      "attacks":  6,
+                                      "honeypot":  "Tanner",
+                                      "type":  "Tanner"
+                                  },
+                                  {
+                                      "attacks":  3,
+                                      "honeypot":  "Ciscoasa",
+                                      "type":  "Ciscoasa"
+                                  }
+                              ],
+    "cves":  [
+                 {
+                     "title":  "Microsoft RDP Denial of Service Vulnerability (MS12-020)",
+                     "cve_id":  "CVE-2012-0152",
+                     "count":  5
+                 }
+             ],
+    "attacker_asns":  [
+                          {
+                              "asn":  "AS5089",
+                              "name":  "Virgin Media",
+                              "count":  18
+                          },
+                          {
+                              "asn":  "AS4134",
+                              "name":  "Chinanet",
+                              "count":  10
+                          },
+                          {
+                              "asn":  "AS210558",
+                              "name":  "1337 Services GmbH",
+                              "count":  9
+                          },
+                          {
+                              "asn":  "AS8151",
+                              "name":  "UNINET",
+                              "count":  8
+                          },
+                          {
+                              "asn":  "AS8517",
+                              "name":  "National Academic Network and Information Center",
+                              "count":  6
+                          },
+                          {
+                              "asn":  "AS9121",
+                              "name":  "Turk Telekom",
+                              "count":  6
+                          },
+                          {
+                              "asn":  "AS264191",
+                              "name":  "Eagnet Telecomunicacoes Eireli-Me",
+                              "count":  5
+                          },
+                          {
+                              "asn":  "AS3549",
+                              "name":  "Level 3 Parent, LLC",
+                              "count":  4
+                          },
+                          {
+                              "asn":  "AS8075",
+                              "name":  "Microsoft Corporation",
+                              "count":  4
+                          },
+                          {
+                              "asn":  "AS13188",
+                              "name":  "Content Delivery Network Ltd",
+                              "count":  4
+                          }
+                      ],
+    "targeted_ports":  [
+                           {
+                               "port":  23,
+                               "service":  "Telnet (IoT/Mirai Botnets)",
+                               "count":  33
+                           },
+                           {
+                               "port":  443,
+                               "service":  "HTTPS (Web Recon)",
+                               "count":  14
+                           },
+                           {
+                               "port":  445,
+                               "service":  "SMB (DoublePulsar / EternalBlue)",
+                               "count":  13
+                           },
+                           {
+                               "port":  22,
+                               "service":  "SSH (Brute Force)",
+                               "count":  13
+                           },
+                           {
+                               "port":  80,
+                               "service":  "HTTP (Web Probing)",
+                               "count":  6
+                           }
+                       ],
+    "summary":  {
+                    "daily_attack_rate":  "12.229/d",
+                    "primary_targeted_port":  23,
+                    "top_cve":  "CVE-2012-0152",
+                    "suricata_doublepulsar_alerts":  1601,
+                    "total_honeypot_attacks":  141
+                },
+    "suricata_signatures":  [
+                                {
+                                    "description":  "ET EXPLOIT [PTsecurity] DoublePulsar Backdoor installation communication",
+                                    "id":  2024766,
+                                    "count":  1601
+                                },
+                                {
+                                    "description":  "SURICATA STREAM spurious retransmission",
+                                    "id":  2210061,
+                                    "count":  132
+                                },
+                                {
+                                    "description":  "ET INFO Reserved Internal IP Traffic",
+                                    "id":  2002752,
+                                    "count":  90
+                                },
+                                {
+                                    "description":  "ET SCAN NMAP -sS window 1024",
+                                    "id":  2009582,
+                                    "count":  20
+                                },
+                                {
+                                    "description":  "ET DNS Standard query response, Name Error",
+                                    "id":  2001117,
+                                    "count":  12
+                                },
+                                {
+                                    "description":  "GPL ICMP Destination Unreachable Communication with Destination Host is Administratively Prohibited",
+                                    "id":  2100486,
+                                    "count":  10
+                                },
+                                {
+                                    "description":  "SURICATA STREAM FIN recv but no session",
+                                    "id":  2210037,
+                                    "count":  8
+                                },
+                                {
+                                    "description":  "ET DROP Dshield Block Listed Source group 1",
+                                    "id":  2402000,
+                                    "count":  8
+                                },
+                                {
+                                    "description":  "SURICATA STREAM reassembly depth reached",
+                                    "id":  2210062,
+                                    "count":  7
+                                },
+                                {
+                                    "description":  "ET DOS Microsoft Remote Desktop (RDP) Syn then Reset 30 Second DoS Attempt",
+                                    "id":  2014384,
+                                    "count":  5
+                                }
+                            ]
+}

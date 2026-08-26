@@ -1,0 +1,11 @@
+ID,Description,Count
+2024766,"ET EXPLOIT [PTsecurity] DoublePulsar Backdoor installation communication","1,601"
+2210061,"SURICATA STREAM spurious retransmission",132
+2002752,"ET INFO Reserved Internal IP Traffic",90
+2009582,"ET SCAN NMAP -sS window 1024",20
+2001117,"ET DNS Standard query response, Name Error",12
+2100486,"GPL ICMP Destination Unreachable Communication with Destination Host is Administratively Prohibited",10
+2210037,"SURICATA STREAM FIN recv but no session",8
+2402000,"ET DROP Dshield Block Listed Source group 1",8
+2210062,"SURICATA STREAM reassembly depth reached",7
+2014384,"ET DOS Microsoft Remote Desktop (RDP) Syn then Reset 30 Second DoS Attempt",5

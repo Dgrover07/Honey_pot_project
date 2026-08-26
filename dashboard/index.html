@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T-Pot Honeypot SOC Incident & Threat Intelligence Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="brand">
+                <i class="fa-solid fa-shield-halved brand-icon"></i>
+                <div class="brand-text">
+                    <h1>T-POT SOC THREAT INTELLIGENCE</h1>
+                    <span class="badge live-badge"><i class="fa-solid fa-circle blink"></i> LIVE TELEMETRY</span>
+                </div>
+            </div>
+            <div class="nav-controls">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>Suricata NIDS Active</span>
+                </div>
+                <button class="btn btn-primary" onclick="exportIOCs()"><i class="fa-solid fa-download"></i> Export IOC JSON</button>
+            </div>
+        </header>
+
+        <!-- KPI Metrics Ribbon -->
+        <section class="metrics-grid">
+            <div class="metric-card cyan-glow">
+                <div class="metric-icon"><i class="fa-solid fa-bug"></i></div>
+                <div class="metric-info">
+                    <span class="metric-label">Total Honeypot Hits</span>
+                    <h2 class="metric-value" id="kpi-total-attacks">141</h2>
+                    <span class="metric-sub text-cyan">~12.23 events/hr</span>
+                </div>
+            </div>
+            <div class="metric-card red-glow">
+                <div class="metric-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="metric-info">
+                    <span class="metric-label">DoublePulsar SMB Alerts</span>
+                    <h2 class="metric-value text-red" id="kpi-doublepulsar">1,601</h2>
+                    <span class="metric-sub text-red">SID 2024766 (NSA Backdoor)</span>
+                </div>
+            </div>
+            <div class="metric-card purple-glow">
+                <div class="metric-icon"><i class="fa-solid fa-network-wired"></i></div>
+                <div class="metric-info">
+                    <span class="metric-label">Top Target Port</span>
+                    <h2 class="metric-value" id="kpi-top-port">Port 23</h2>
+                    <span class="metric-sub text-purple">Telnet (33 Attacks)</span>
+                </div>
+            </div>
+            <div class="metric-card amber-glow">
+                <div class="metric-icon"><i class="fa-solid fa-skull-crossbones"></i></div>
+                <div class="metric-info">
+                    <span class="metric-label">Critical Vulnerability</span>
+                    <h2 class="metric-value text-amber" id="kpi-cve">CVE-2012-0152</h2>
+                    <span class="metric-sub text-amber">MS12-020 RDP DoS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Layout -->
+        <main class="dashboard-body">
+            
+            <!-- 6-Phase SOC Lifecycle Stepper Tab Navigation -->
+            <section class="lifecycle-stepper-container card">
+                <div class="section-title">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <h2>SOC Engineering & Incident Lifecycle</h2>
+                </div>
+                <div class="stepper-nav">
+                    <button class="step-btn active" data-tab="deployment" onclick="switchTab('deployment')">
+                        <span class="step-num">1</span>
+                        <span class="step-title">Deployment</span>
+                    </button>
+                    <button class="step-btn" data-tab="collection" onclick="switchTab('collection')">
+                        <span class="step-num">2</span>
+                        <span class="step-title">Collection</span>
+                    </button>
+                    <button class="step-btn" data-tab="detection" onclick="switchTab('detection')">
+                        <span class="step-num">3</span>
+                        <span class="step-title">Detection</span>
+                    </button>
+                    <button class="step-btn" data-tab="analysis" onclick="switchTab('analysis')">
+                        <span class="step-num">4</span>
+                        <span class="step-title">Analysis</span>
+                    </button>
+                    <button class="step-btn" data-tab="findings" onclick="switchTab('findings')">
+                        <span class="step-num">5</span>
+                        <span class="step-title">Findings</span>
+                    </button>
+                    <button class="step-btn" data-tab="recommendations" onclick="switchTab('recommendations')">
+                        <span class="step-num">6</span>
+                        <span class="step-title">Defensive Recommendations</span>
+                    </button>
+                </div>
+
+                <!-- Tab Content Panels -->
+                <div class="stepper-content">
+                    
+                    <!-- Panel 1: Deployment -->
+                    <div class="tab-panel active" id="panel-deployment">
+                        <div class="panel-grid">
+                            <div class="panel-desc">
+                                <h3><i class="fa-solid fa-server"></i> Honeypot Infrastructure Architecture</h3>
+                                <p>The threat sensor cluster is deployed on an isolated Cloud Virtual Machine running <strong>T-Pot multi-honeypot framework v24.04</strong>. All services operate inside hardened Docker containers mapped to host ports via a central network bridge.</p>
+                                <ul class="feature-list">
+                                    <li><strong>Cowrie:</strong> Medium interaction SSH/Telnet honeypot capturing login attempts and shell commands.</li>
+                                    <li><strong>Dionaea:</strong> Low/Medium interaction honeypot trapping SMB/MS17-010 payload delivery.</li>
+                                    <li><strong>RDPHoneypot:</strong> Emulates RDP endpoint for credential brute forcing and RDP DoS exploits.</li>
+                                    <li><strong>Tanner & H0neytr4p:</strong> Dynamic web app and port listener catching HTTP web probes.</li>
+                                    <li><strong>Suricata NIDS:</strong> Inline packet inspection tapping all promiscuous host interfaces.</li>
+                                </ul>
+                            </div>
+                            <div class="panel-card">
+                                <h4>T-Pot Container Topology</h4>
+                                <div class="topology-box">
+                                    <div class="topo-node cloud"><i class="fa-solid fa-cloud"></i> Internet Gateway</div>
+                                    <div class="topo-line"></div>
+                                    <div class="topo-node firewall"><i class="fa-solid fa-shield-virus"></i> Suricata NIDS (Port Mirror)</div>
+                                    <div class="topo-line"></div>
+                                    <div class="topo-group">
+                                        <div class="topo-sub"><i class="fa-solid fa-terminal"></i> Cowrie</div>
+                                        <div class="topo-sub"><i class="fa-solid fa-network-wired"></i> Dionaea</div>
+                                        <div class="topo-sub"><i class="fa-solid fa-desktop"></i> RDPHoneypot</div>
+                                        <div class="topo-sub"><i class="fa-solid fa-globe"></i> Tanner</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: Collection -->
+                    <div class="tab-panel" id="panel-collection">
+                        <div class="panel-grid">
+                            <div class="panel-desc">
+                                <h3><i class="fa-solid fa-database"></i> Log Ingestion & Data Normalization Pipeline</h3>
+                                <p>All honeypot logs and Suricata EVE.json alert files are streamed to a centralized <strong>Elasticsearch / Logstash / Kibana (ELK)</strong> stack.</p>
+                                <ul class="feature-list">
+                                    <li><strong>Elastic Common Schema (ECS):</strong> Event fields are normalized (`source.ip`, `destination.port`, `event.dataset`, `suricata.signature`).</li>
+                                    <li><strong>Logstash Filters:</strong> GeoIP enrichment maps IP addresses to Autonomous System Numbers (ASN) and country codes.</li>
+                                    <li><strong>Storage Indexing:</strong> Daily indices (`tpot-suricata-*`, `tpot-cowrie-*`) with 30-day retention policies.</li>
+                                </ul>
+                            </div>
+                            <div class="panel-card">
+                                <h4>Data Flow Diagram</h4>
+                                <div class="code-preview">
+                                    <code>
+Raw Logs (.json) → Filebeat Agent → Logstash (GeoIP & ECS) → Elasticsearch Index → Kibana Dashboard
+                                    </code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Detection -->
+                    <div class="tab-panel" id="panel-detection">
+                        <div class="panel-grid">
+                            <div class="panel-desc">
+                                <h3><i class="fa-solid fa-radar"></i> SIEM Correlation & Suricata IDS Rules</h3>
+                                <p>Threat detection relies on custom Suricata NIDS signatures and standardized Sigma rules to trigger real-time SIEM alerts.</p>
+                                <div class="code-box">
+                                    <span class="code-lang">Suricata Rule (SID 9000001)</span>
+                                    <pre><code>alert smb $EXTERNAL_NET any -> $HOME_NET 445 (msg:"SOC-RULE - DoublePulsar SMB Backdoor Ping Attempt"; flow:to_server,established; content:"|ff|SMB"; offset:4; depth:4; reference:cve,2017-0144; classtype:trojan-activity; sid:9000001; rev:1;)</code></pre>
+                                </div>
+                            </div>
+                            <div class="panel-card">
+                                <h4>Active Detection Artifacts</h4>
+                                <ul class="artifact-links">
+                                    <li><i class="fa-solid fa-file-code"></i> <code>rules/suricata_custom.rules</code></li>
+                                    <li><i class="fa-solid fa-file-lines"></i> <code>rules/sigma_rules.yml</code></li>
+                                    <li><i class="fa-solid fa-magnifying-glass"></i> <code>rules/elastic_soc_queries.kql</code></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 4: Analysis -->
+                    <div class="tab-panel" id="panel-analysis">
+                        <div class="panel-grid">
+                            <div class="panel-desc">
+                                <h3><i class="fa-solid fa-microscope"></i> Threat Vector & Forensics Deep Dive</h3>
+                                <p>Forensic examination reveals 6 predominant threat vectors targeting the perimeter:</p>
+                                <div class="vector-cards">
+                                    <div class="vcard"><span class="vtag critical">1,601 Alerts</span> <strong>DoublePulsar SMB:</strong> NSA kernel backdoor probing targeting port 445.</div>
+                                    <div class="vcard"><span class="vtag high">33 Attacks</span> <strong>Telnet Sweeps:</strong> Automated Mirai/IoT botnet credential brute forcing.</div>
+                                    <div class="vcard"><span class="vtag medium">13 Attacks</span> <strong>SSH Brute Force:</strong> Automated dictionary password attacks against Cowrie.</div>
+                                    <div class="vcard"><span class="vtag high">CVE-2012-0152</span> <strong>RDP DoS Attempt:</strong> Malformed TCP SYN-RST sequence targeting port 3389.</div>
+                                </div>
+                            </div>
+                            <div class="panel-card">
+                                <h4>Geographic Attribution</h4>
+                                <p>Top Threat Sources: <strong>Virgin Media (UK - AS5089)</strong>, <strong>Chinanet (China - AS4134)</strong>, <strong>1337 Services GmbH (Germany - AS210558)</strong>, <strong>UNINET (Mexico - AS8151)</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 5: Findings -->
+                    <div class="tab-panel" id="panel-findings">
+                        <div class="panel-grid">
+                            <div class="panel-desc">
+                                <h3><i class="fa-solid fa-clipboard-check"></i> SOC Incident Executive Summary</h3>
+                                <p>During the assessment period, <strong>141 honeypot attacks</strong> and <strong>1,889 NIDS alerts</strong> were recorded. Threat activity was predominantly automated scanning and exploitation tools targeting known remote access vulnerabilities.</p>
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Threat Metric</th>
+                                            <th>Count</th>
+                                            <th>Risk Level</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>DoublePulsar SMB Activity</td><td>1,601</td><td><span class="badge badge-red">CRITICAL</span></td></tr>
+                                        <tr><td>Telnet Ingress (Port 23)</td><td>33</td><td><span class="badge badge-amber">HIGH</span></td></tr>
+                                        <tr><td>RDP DoS (CVE-2012-0152)</td><td>5</td><td><span class="badge badge-amber">HIGH</span></td></tr>
+                                        <tr><td>SSH Brute Force (Port 22)</td><td>13</td><td><span class="badge badge-yellow">MEDIUM</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="panel-card">
+                                <h4>MITRE ATT&CK Mapping</h4>
+                                <ul class="attack-list">
+                                    <li><strong>T1595.001:</strong> Active Scanning (Port Scans / Nmap)</li>
+                                    <li><strong>T1110.001:</strong> Password Guessing (SSH/Telnet)</li>
+                                    <li><strong>T1210:</strong> Exploitation of Remote Services (DoublePulsar)</li>
+                                    <li><strong>T1499.002:</strong> Endpoint DoS (MS12-020 RDP)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 6: Recommendations -->
+                    <div class="tab-panel" id="panel-recommendations">
+                        <div class="panel-grid">
+                            <div class="panel-desc">
+                                <h3><i class="fa-solid fa-user-shield"></i> Tactical Defensive Recommendations</h3>
+                                <ul class="rec-list">
+                                    <li><i class="fa-solid fa-lock text-cyan"></i> <strong>Perimeter Port Filtering:</strong> Block inbound TCP/445 (SMB) and TCP/23 (Telnet) at edge firewall/Cloud Security Group.</li>
+                                    <li><i class="fa-solid fa-key text-purple"></i> <strong>Enforce SSH Key Auth:</strong> Disable password authentication for SSH (Port 22) and deploy Fail2ban with 5-try ban thresholds.</li>
+                                    <li><i class="fa-solid fa-patch-check text-green"></i> <strong>Apply Security Patches:</strong> Immediately patch legacy Windows hosts against MS12-020 and MS17-010.</li>
+                                    <li><i class="fa-solid fa-ban text-red"></i> <strong>Automated IP Banning:</strong> Feed top offender IPs (`80.195.138.223`, `185.241.208.245`) into firewall dynamic blocklists.</li>
+                                </ul>
+                            </div>
+                            <div class="panel-card">
+                                <h4>Automated Fail2ban Action Script</h4>
+                                <div class="code-box">
+                                    <pre><code># Block Top Threat IP via UFW / IPTables
+iptables -A INPUT -s 80.195.138.223 -j DROP
+iptables -A INPUT -s 185.241.208.245 -j DROP</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Interactive Visualizations Grid -->
+            <section class="charts-grid">
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-pie"></i> Honeypot Hit Distribution</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="honeypotChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-column"></i> Targeted Destination Ports</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="portChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-globe"></i> Top Attacker Autonomous Systems (ASNs)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="asnChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-network-wired"></i> Top Attacker Source IPs</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="ipChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filterable Threat Intelligence IOC Search Table -->
+            <section class="table-section card">
+                <div class="table-header">
+                    <div class="table-title">
+                        <i class="fa-solid fa-list-check"></i>
+                        <h2>Threat Intelligence & Indicators of Compromise (IOC)</h2>
+                    </div>
+                    <div class="table-controls">
+                        <input type="text" id="iocSearch" class="search-input" placeholder="Search IP, ASN, Port, Alert or CVE..." onkeyup="filterTable()">
+                        <select id="iocFilter" class="filter-select" onchange="filterTable()">
+                            <option value="ALL">All Categories</option>
+                            <option value="IP">Source IPs</option>
+                            <option value="ASN">ASNs</option>
+                            <option value="PORT">Ports</option>
+                            <option value="ALERT">Suricata Alerts</option>
+                            <option value="CVE">CVEs</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table" id="iocTable">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Indicator / Value</th>
+                                <th>Description / Context</th>
+                                <th>Event Count</th>
+                                <th>Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="iocTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>T-Pot SOC Threat Intelligence & Honeypot Analysis Framework • Security Engineering Portfolio Project</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

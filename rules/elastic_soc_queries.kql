@@ -1,0 +1,22 @@
+# ==============================================================================
+# Kibana Query Language (KQL) - SOC Threat Hunting & Triage Queries
+# Platform: Elastic SIEM / T-Pot Kibana Dashboards
+# ==============================================================================
+
+# 1. Triage All DoublePulsar NSA Kernel Backdoor Alert Traffic (High Alert Volume: 1,601)
+alert.signature.id: 2024766 OR alert.signature: "*DoublePulsar*"
+
+# 2. Filter High-Risk Malicious Source IPs Identified in Honeypot Assessment
+source.ip: ("80.195.138.223" or "185.241.208.245" or "187.132.237.112" or "193.140.142.9" or "81.214.142.193")
+
+# 3. Detect CVE-2012-0152 Remote Desktop Protocol (RDP) Exploitation Attempts
+cve.id: "CVE-2012-0152" OR alert.signature.id: 2014384 OR (destination.port: 3389 AND network.transport: "tcp")
+
+# 4. Investigate Inbound Telnet & SSH Brute Force Ingress (Cowrie Honeypot)
+type.keyword: "Cowrie" AND destination.port: (22 OR 23)
+
+# 5. Top Attacker ASNs Investigation (High-Volume ASN Probing)
+network.as.number: (5089 OR 4134 OR 210558 OR 8151 OR 8517 OR 9121)
+
+# 6. Detect Active Nmap Reconnaissance Scans
+alert.signature.id: 2009582 OR alert.signature: "*NMAP*"
